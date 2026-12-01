@@ -1,36 +1,27 @@
-﻿using SimplePathTracer.Core;
-using SimplePathTracer.Core.Geometry;
+﻿using System.Diagnostics;
+using SimplePathTracer.Core;
+using SimplePathTracer.Core.Scenes;
 
 var width = 1000;
 var height = 1000;
 var outputDirectory = "outputimages";
 
-var camera = new Camera(width, height, 2f * MathF.Atan(0.52f));
-camera.LookAt(Vector3.Zero, new Vector3(0, 0, 40));
+var sw = Stopwatch.StartNew();
 
-var transform = Matrix4x4.Identity;
-transform = transform * Matrix4x4.CreateScale(10);
-transform = transform * Matrix4x4.CreateTranslation(0, -10, 40);
-var sphere = new Sphere(transform)
-{
-    Material = new Material { Brdf = new LambertianBrdf(new(1f, 1f, 1f)) },
-};
+// Generate the scene
+Console.WriteLine("Generating scene...");
+var scene = SpheresOnPlaneSceneGenerator.Generate(width, height);
+var samplesPerPixel = 5;
+Console.WriteLine($"Generated scene in {sw.ElapsedMilliseconds}ms");
 
-transform = Matrix4x4.Identity;
-transform = transform * Matrix4x4.CreateScale(5);
-transform = transform * Matrix4x4.CreateTranslation(0, 10, 40);
-var emittingSphere = new Sphere(transform)
-{
-    Material = new Material { EmitColour = new Colour(1.5f, 1.5f, 1.5f) },
-};
-
-var scene = new Scene { Spheres = [sphere, emittingSphere], Camera = camera };
-
-var samplesPerPixel = 100;
-
+// Render the image
+Console.WriteLine("Rendering...");
+sw.Restart();
 var tracer = new PathTracer();
 var resultImage = tracer.Render(scene, width, height, samplesPerPixel);
+Console.WriteLine($"Rendered in {sw.ElapsedMilliseconds}ms");
+
+// Save as a PNG
 Directory.CreateDirectory(outputDirectory);
 resultImage.SaveAsPng(Path.Combine(outputDirectory, "render.png"));
-
 Console.WriteLine($"Saved image to {Path.GetFullPath(outputDirectory)}");

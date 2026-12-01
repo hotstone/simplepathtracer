@@ -1,18 +1,16 @@
-using SimplePathTracer.Core.Geometry;
-
 namespace SimplePathTracer.Core;
 
 public class Scene
 {
-    public List<Sphere> Spheres { get; init; } = new();
+    public List<IGeometry> Geometries { get; init; } = new();
     public required Camera Camera { get; init; }
 
     public Intersection? GetHit(Ray ray, Span<Intersection> hits)
     {
         var hitCount = 0;
-        foreach (var sphere in Spheres)
+        foreach (var geometry in Geometries)
         {
-            hitCount += sphere.Intersect(ray, hits[hitCount..]);
+            hitCount += geometry.Intersect(ray, hits[hitCount..]);
         }
 
         Intersection? nearestHit = null;
@@ -24,4 +22,6 @@ public class Scene
 
         return nearestHit;
     }
+
+    public int CalculateMaxHitsPerRay() => Geometries.Sum(g => g.MaxHitsPerRay);
 }

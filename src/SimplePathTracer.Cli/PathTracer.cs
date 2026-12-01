@@ -8,7 +8,7 @@ public class PathTracer
     {
         var image = new Image(width, height);
 
-        var maxHitsPerRay = scene.Spheres.Count * 2;
+        var maxHitsPerRay = scene.CalculateMaxHitsPerRay();
         var hits = new Intersection[maxHitsPerRay];
         var random = new Random();
 
@@ -33,7 +33,6 @@ public class PathTracer
     {
         if (_recursionCount >= 3)
             return Colour.Black;
-        _recursionCount++;
 
         if (scene.GetHit(ray, hits) is not { } hit)
         {
@@ -41,20 +40,24 @@ public class PathTracer
             return Colour.Black;
         }
 
+        // Get details of intersection
         var point = ray.PositionAt(hit.T);
         var normal = hit.Object.NormalAt(point);
         var wo = -ray.Dir;
         var material = hit.Object.Material;
         var brdf = material.Brdf;
 
+        // Randomly sample the hemisphere over intersection point
         var wi = RandomHelper.RandomVectorInHemisphere(normal, random);
         var inversePdf = 2 * MathF.PI;
         var incomingRay = new Ray { Origin = point, Dir = wi };
 
+        // Trace ray through point in hemisphere and evaluate against object's material
+        _recursionCount++;
         var incomingCol = TraceRay(scene, incomingRay, hits, random);
+        _recursionCount--;
         var col = brdf.Evaluate(wi, wo, normal) * incomingCol * inversePdf + material.EmitColour;
 
-        _recursionCount--;
         return col;
     }
 }

@@ -39,4 +39,5 @@ public abstract class GeometryBase : IGeometry
 
     protected abstract int LocalIntersect(Ray localRay, Span<Intersection> hits);
     protected abstract Vector4 LocalNormalAt(Vector4 point);
+    public abstract int MaxHitsPerRay { get; }
 }

@@ -46,13 +46,20 @@ public class Image
         for (var i = 0; i < Data.Length; i++)
         {
             var colour = Data[i];
-            bytes[i * 3] = ToByte(colour.R);
-            bytes[i * 3 + 1] = ToByte(colour.G);
-            bytes[i * 3 + 2] = ToByte(colour.B);
+            bytes[i * 3] = ToByteWithGamma(colour.R);
+            bytes[i * 3 + 1] = ToByteWithGamma(colour.G);
+            bytes[i * 3 + 2] = ToByteWithGamma(colour.B);
         }
         return bytes;
     }
 
     private static byte ToByte(float component) =>
         (byte)MathF.Round(Math.Clamp(component, 0f, 1f) * 255f);
+
+    private static byte ToByteWithGamma(float component)
+    {
+        var c = Math.Clamp(component, 0f, 1f);
+        var srgb = c <= 0.0031308f ? 12.92f * c : 1.055f * MathF.Pow(c, 1f / 2.4f) - 0.055f;
+        return (byte)MathF.Round(srgb * 255f);
+    }
 }

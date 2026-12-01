@@ -2,10 +2,7 @@ namespace SimplePathTracer.Core.Geometry;
 
 public class Sphere : GeometryBase
 {
-    public Sphere(Matrix4x4 transform)
-    {
-        Transform = transform;
-    }
+    public override int MaxHitsPerRay => 2;
 
     protected override int LocalIntersect(Ray localRay, Span<Intersection> hits)
     {
